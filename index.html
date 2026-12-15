@@ -126,6 +126,81 @@
   }
   .nav-arrow:disabled{opacity:.35}
 
+
+  /* ---------- Student profile & report ---------- */
+  .report-card{
+    margin:26px 0 4px; border-radius:26px; overflow:hidden; color:#fff;
+    background:linear-gradient(150deg,var(--navy) 0%,var(--navy2) 65%,#1b3a8f 100%);
+    box-shadow:var(--shadow); border:1.5px solid var(--line);
+  }
+  .report-card[hidden]{display:none}
+  .report-top{display:flex; flex-wrap:wrap; align-items:center; gap:16px; padding:22px 22px 6px}
+  .avatar{
+    width:72px; height:72px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 35% 30%,#ffe29a,var(--gold) 58%,var(--gold2));
+    color:#3a2a02; font-size:2rem; font-weight:900; border:3px dashed rgba(58,42,2,.45);
+  }
+  .report-id{min-width:0; flex:1 1 200px}
+  .report-id h2{margin:0; font-size:clamp(1.45rem,4.5vw,2rem); font-weight:900; line-height:1.25; overflow-wrap:anywhere}
+  .report-id p{margin:2px 0 0; color:#c9d6ff; font-weight:800}
+  .level-badge{
+    background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.35); color:#ffe9ad;
+    border-radius:999px; padding:7px 16px; font-weight:900; white-space:nowrap;
+  }
+  .report-stats{
+    display:grid; gap:10px; padding:16px 22px 4px;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  @media(min-width:760px){ .report-stats{grid-template-columns:repeat(4,minmax(0,1fr))} }
+  .rstat{background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22); border-radius:16px; padding:12px 14px}
+  .rstat b{display:block; font-size:1.55rem; line-height:1.2; color:var(--gold); font-family:"Fredoka","Tajawal",sans-serif}
+  .rstat span{font-size:.92rem; color:#dbe5ff; font-weight:800}
+  .report-progress{padding:14px 22px 0}
+  .report-progress .progress-track{background:rgba(255,255,255,.22)}
+  .report-progress p{margin:7px 0 0; color:#dbe5ff; font-weight:800; font-size:.95rem}
+  .report-actions{display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:16px 22px 8px}
+  .report-actions .hint{flex:1 1 220px; margin:0; color:#ffe9ad; font-weight:900}
+  .btn-whatsapp{background:#1faa55; color:#fff; box-shadow:0 8px 20px rgba(31,170,85,.35)}
+  .report-foot{display:flex; flex-wrap:wrap; gap:6px 18px; padding:4px 22px 18px}
+  .link-btn{background:none; border:0; color:#c9d6ff; font-weight:900; font-size:.95rem; padding:6px 2px; text-decoration:underline; text-underline-offset:4px}
+  .link-btn.danger{color:#ffb3b3}
+
+  .profile-overlay{
+    position:fixed; inset:0; z-index:85; background:rgba(6,11,32,.78);
+    display:none; align-items:center; justify-content:center; padding:16px;
+    padding-bottom:max(16px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .profile-overlay.open{display:flex}
+  .profile-card{
+    background:var(--surface); color:var(--ink); border-radius:26px; max-width:520px; width:100%;
+    padding:28px 26px; box-shadow:0 30px 70px rgba(0,0,0,.5); max-height:92vh; overflow:auto;
+  }
+  .profile-card .p-emoji{font-size:3rem; text-align:center; line-height:1.2}
+  .profile-card h2{text-align:center; margin:6px 0 4px; font-size:1.7rem; font-weight:900}
+  .profile-card .p-sub{text-align:center; color:var(--muted); font-weight:800; margin:0 0 20px}
+  .field{margin-bottom:16px}
+  .field label{display:block; font-weight:900; margin-bottom:7px}
+  .field input{
+    width:100%; min-height:3.2rem; border:2px solid var(--line); border-radius:16px;
+    background:var(--bg); color:var(--ink); padding:10px 16px;
+    font-family:inherit; font-size:1.08rem; font-weight:800;
+  }
+  .field input:focus{border-color:var(--gold); outline:none}
+  .form-error{display:none; background:#fde3e3; color:#8c1d1d; border-radius:12px; padding:10px 14px; font-weight:900; margin:0 0 14px}
+  @media (prefers-color-scheme: dark){ .form-error{background:#471c22; color:#ffb3b3} }
+  .form-error.show{display:block}
+  .profile-submit{width:100%; justify-content:center; font-size:1.15rem; padding:14px 22px}
+  .profile-note{text-align:center; color:var(--muted); font-weight:700; font-size:.92rem; margin:14px 0 0}
+  .returning{margin:0 0 20px}
+  .returning h3{margin:0 0 10px; font-size:1.05rem; font-weight:900}
+  .returning-list{display:grid; gap:8px}
+  .returning-btn{
+    border:2px solid var(--line); background:var(--bg); color:var(--ink); border-radius:16px;
+    padding:11px 16px; font-weight:900; text-align:start; display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline;
+  }
+  .returning-btn small{color:var(--muted); font-weight:800}
+  .profile-cancel{width:100%; margin-top:10px; justify-content:center}
+
   /* ---------- Day header ---------- */
   .day-head{padding:26px 0 6px; display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px}
   .day-head .kicker{color:var(--accent); font-weight:900; font-size:1rem; margin:0}
@@ -296,7 +371,7 @@
     .progress-fill,.toast{transition:none}
   }
   @media print{
-    .toolbar,.hero-cta,.day-actions,.card-actions,.index-box,footer,.learn-btn{display:none!important}
+    .toolbar,.hero-cta,.day-actions,.card-actions,.index-box,footer,.learn-btn,.report-actions,.report-foot,.profile-overlay{display:none!important}
     .hero::after{display:none}
     .grid{grid-template-columns:1fr 1fr}
     .card{box-shadow:none; break-inside:avoid}
@@ -348,6 +423,37 @@
 </div>
 
 <main class="wrap" id="main">
+  <section class="report-card" id="reportCard" hidden aria-label="بطاقة الطالب وتقرير التقدم">
+    <div class="report-top">
+      <div class="avatar" id="reportAvatar" aria-hidden="true">؟</div>
+      <div class="report-id">
+        <h2 id="reportName">أهلًا بك</h2>
+        <p id="reportClass"></p>
+      </div>
+      <span class="level-badge" id="reportLevel"></span>
+    </div>
+    <div class="report-stats">
+      <div class="rstat"><b id="statWords">٠</b><span>كلمة أتقنتها من ١٠٠٠</span></div>
+      <div class="rstat"><b id="statDays">٠</b><span>يوم مكتمل من ١٠٠</span></div>
+      <div class="rstat"><b id="statQuiz">—</b><span id="statQuizLabel">متوسط الاختبارات</span></div>
+      <div class="rstat"><b id="statPercent">٠٪</b><span>نسبة إنجازك الكلية</span></div>
+    </div>
+    <div class="report-progress">
+      <div class="progress-track" role="progressbar" aria-label="تقدمك الكلي في الألف كلمة" aria-valuemin="0" aria-valuemax="1000" id="overallBar"><div class="progress-fill" id="overallFill"></div></div>
+      <p id="reportActivity"></p>
+    </div>
+    <div class="report-actions">
+      <p class="hint">ابعث تقريرك لمستر محمود عشان يتابع مستواك 👇</p>
+      <a class="btn btn-whatsapp" id="shareReportBtn" href="#" target="_blank" rel="noopener">إرسال التقرير واتساب</a>
+      <button class="btn btn-gold" id="copyReportBtn" type="button">نسخ التقرير</button>
+    </div>
+    <div class="report-foot">
+      <button class="link-btn" id="editProfileBtn" type="button">تعديل الاسم أو الفصل</button>
+      <button class="link-btn" id="switchStudentBtn" type="button">أنا طالب آخر</button>
+      <button class="link-btn danger" id="resetProgressBtn" type="button">تصفير تقدّمي</button>
+    </div>
+  </section>
+
   <section class="day-head" aria-live="polite">
     <div>
       <p class="kicker" id="dayKicker">اليوم ١ من ١٠٠</p>
@@ -384,6 +490,38 @@
   <p><span class="en">1000 Words &amp; Sentences</span> · كلمة جديدة كل يوم تصنع فرقًا كبيرًا</p>
   <p>إعداد مستر محمود طارق لطلابه</p>
 </footer>
+
+
+<div class="profile-overlay" id="profileOverlay" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+  <div class="profile-card">
+    <div class="p-emoji" aria-hidden="true">🎒</div>
+    <h2 id="profileTitle">أهلًا بك يا بطل!</h2>
+    <p class="p-sub">اكتب اسمك وفصلك قبل ما تبدأ، عشان مستر محمود يتابع تقدمك ويعرف مستواك.</p>
+    <div class="returning" id="returningBox" hidden>
+      <h3>رجعت تكمّل؟ اختر اسمك:</h3>
+      <div class="returning-list" id="returningList"></div>
+    </div>
+    <form id="profileForm" novalidate>
+      <p class="form-error" id="profileError" role="alert"></p>
+      <div class="field">
+        <label for="studentName">اسم الطالب *</label>
+        <input id="studentName" name="studentName" type="text" autocomplete="name" maxlength="60" placeholder="اكتب اسمك الكامل" />
+      </div>
+      <div class="field">
+        <label for="studentClass">الفصل / الصف *</label>
+        <input id="studentClass" name="studentClass" type="text" maxlength="30" placeholder="مثال: 4A أو الصف الرابع" list="classSuggestions" />
+        <datalist id="classSuggestions">
+          <option value="4A"></option><option value="4B"></option><option value="4C"></option><option value="4D"></option>
+          <option value="5A"></option><option value="9A"></option>
+          <option value="الصف الرابع"></option><option value="الصف الخامس"></option><option value="الصف التاسع"></option>
+        </datalist>
+      </div>
+      <button class="btn btn-gold profile-submit" id="profileSubmit" type="submit">ابدأ التعلّم</button>
+      <button class="tool-btn profile-cancel" id="profileCancel" type="button" hidden>إلغاء</button>
+      <p class="profile-note">تقدّمك يُحفظ على هذا الجهاز، وابعث تقريرك لمستر محمود من بطاقة الطالب.</p>
+    </form>
+  </div>
+</div>
 
 <div class="quiz-overlay" id="quizOverlay" role="dialog" aria-modal="true" aria-label="اختبار كلمات اليوم">
   <div class="quiz-card" id="quizCard"></div>
@@ -1518,9 +1656,241 @@ DAYS.forEach((day, di) => day[2].forEach((it, ii) => WORDS.push({
 let currentDay = 0;
 let slow = false;
 let searching = false;
-const learned = new Set();
+let learned = new Set();
 let speechToken = 0;
 let listeningAll = false;
+
+
+/* ---------- Student profile, progress & report ---------- */
+const STORE_KEY = "words1000-students-v1";
+let store = { activeKey: null, profiles: {} };
+let profile = null;
+let profileMode = "new"; /* new | edit | switch */
+try {
+  const raw = localStorage.getItem(STORE_KEY);
+  if (raw) { const parsed = JSON.parse(raw); if (parsed && parsed.profiles) store = parsed; }
+} catch (err) { /* storage unavailable: progress lasts for this session */ }
+function persistStore() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (err) {}
+}
+function profileKey(name, className) {
+  return (name.trim().toLowerCase() + "|" + className.trim().toLowerCase());
+}
+function saveProfile(touch) {
+  if (!profile) return;
+  profile.learned = Array.from(learned);
+  profile.currentDay = currentDay;
+  if (touch) profile.lastActivity = Date.now();
+  store.profiles[profileKey(profile.name, profile.className)] = profile;
+  store.activeKey = profileKey(profile.name, profile.className);
+  persistStore();
+}
+const LEVEL_TITLES = ["بداية الطريق 🌱","ناشئ ⭐","صاعد 🚀","متقدّم 💪","قوي 🔥","متميّز 🏅","بطل الكلمات 🏆","نجم الإنجليزية 🌟","خبير 👑","أسطورة الألف كلمة 🎓"];
+function levelOf(count) {
+  const n = Math.min(10, Math.floor(count / 100) + 1);
+  return { n, title: LEVEL_TITLES[n - 1] };
+}
+function getStats() {
+  const perDay = new Array(100).fill(0);
+  learned.forEach(idx => { const w = WORDS[idx]; if (w) perDay[w.day]++; });
+  const completedDays = perDay.filter(c => c === 10).length;
+  let quizAttempts = 0, quizCorrect = 0, quizQuestions = 0, lastQuiz = null;
+  if (profile && profile.quizzes) {
+    Object.values(profile.quizzes).forEach(q => {
+      quizAttempts += q.attempts || 0;
+      quizCorrect += q.correct || 0;
+      quizQuestions += q.questions || 0;
+      if (q.at && (!lastQuiz || q.at > lastQuiz.at)) lastQuiz = q;
+    });
+  }
+  return {
+    words: learned.size,
+    percent: Math.round(learned.size / 10),
+    completedDays,
+    quizAttempts,
+    quizAvg: quizQuestions ? Math.round(quizCorrect / quizQuestions * 100) : null,
+    lastQuiz,
+    level: levelOf(learned.size)
+  };
+}
+function fmtActivity(ts) {
+  if (!ts) return "لا نشاط بعد — ابدأ أول كلمة اليوم!";
+  try {
+    return new Intl.DateTimeFormat("ar-EG", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }).format(new Date(ts));
+  } catch (err) { return new Date(ts).toLocaleString(); }
+}
+function reportText() {
+  const st = getStats();
+  const lines = [
+    "🌟 تقرير تقدّمي — 1000 كلمة وجملة 🌟",
+    "👤 الاسم: " + profile.name,
+    "🏫 الفصل: " + profile.className,
+    "📚 كلمات أتقنتها: " + st.words + " من 1000 (" + st.percent + "٪)",
+    "📅 أيام مكتملة: " + st.completedDays + " من 100",
+    st.quizAvg === null
+      ? "🏆 الاختبارات: لم أختبر نفسي بعد"
+      : "🏆 متوسط الاختبارات: " + st.quizAvg + "٪ (" + st.quizAttempts + " اختبار)",
+    "⭐ مستواي: المستوى " + st.level.n + " — " + st.level.title,
+    "🕐 آخر نشاط: " + fmtActivity(profile.lastActivity),
+    "— أرسله لمستر محمود طارق لمتابعة مستواي"
+  ];
+  return lines.join("\n");
+}
+function updateReport() {
+  const card = $("#reportCard");
+  if (!profile) { card.hidden = true; return; }
+  const st = getStats();
+  card.hidden = false;
+  $("#reportAvatar").textContent = profile.name.trim().charAt(0) || "؟";
+  $("#reportName").textContent = "أهلًا يا " + profile.name + " 👋";
+  $("#reportClass").textContent = "الفصل: " + profile.className + " · أنت الآن في اليوم " + toAr(currentDay + 1) + " من ١٠٠";
+  $("#reportLevel").textContent = "⭐ المستوى " + toAr(st.level.n) + " — " + st.level.title;
+  $("#statWords").textContent = toAr(st.words);
+  $("#statDays").textContent = toAr(st.completedDays);
+  $("#statQuiz").textContent = st.quizAvg === null ? "—" : toAr(st.quizAvg) + "٪";
+  $("#statQuizLabel").textContent = st.quizAvg === null
+    ? "متوسط الاختبارات — اختبر نفسك"
+    : "متوسط الاختبارات (" + toAr(st.quizAttempts) + " اختبار)";
+  $("#statPercent").textContent = toAr(st.percent) + "٪";
+  $("#overallFill").style.width = (st.words / 10) + "%";
+  $("#overallBar").setAttribute("aria-valuenow", st.words);
+  $("#reportActivity").textContent = "آخر نشاط: " + fmtActivity(profile.lastActivity)
+    + (st.words < 1000 ? " · باقي لك " + toAr(1000 - st.words) + " كلمة على الألف!" : " · أكملت الألف كلمة كلها 🎉");
+  $("#shareReportBtn").href = "https://wa.me/?text=" + encodeURIComponent(reportText());
+  $("#startBtn").textContent = st.words > 0 || currentDay > 0
+    ? "تابع من اليوم " + toAr(currentDay + 1)
+    : "ابدأ اليوم الأول";
+}
+function loadProfile(p, greet) {
+  profile = p;
+  if (!profile.quizzes) profile.quizzes = {};
+  learned = new Set(Array.isArray(profile.learned) ? profile.learned.filter(i => WORDS[i]) : []);
+  currentDay = Math.min(99, Math.max(0, profile.currentDay || 0));
+  saveProfile(false);
+  renderDay(false);
+  updateReport();
+  if (greet) toast("أهلًا بعودتك يا " + profile.name + " 👋 أكمل من حيث وقفت");
+}
+function openProfileGate(mode) {
+  profileMode = mode;
+  const overlay = $("#profileOverlay");
+  const err = $("#profileError");
+  err.classList.remove("show"); err.textContent = "";
+  const nameInput = $("#studentName"), classInput = $("#studentClass");
+  if (mode === "edit" && profile) {
+    $("#profileTitle").textContent = "تعديل بياناتك";
+    $("#profileSubmit").textContent = "حفظ التعديل";
+    nameInput.value = profile.name; classInput.value = profile.className;
+  } else {
+    $("#profileTitle").textContent = mode === "switch" ? "طالب جديد؟ أهلًا بك!" : "أهلًا بك يا بطل!";
+    $("#profileSubmit").textContent = "ابدأ التعلّم";
+    nameInput.value = ""; classInput.value = "";
+  }
+  $("#profileCancel").hidden = !profile;
+  /* Returning students on this device */
+  const others = Object.values(store.profiles).filter(p => !profile || profileKey(p.name, p.className) !== profileKey(profile.name, profile.className));
+  const box = $("#returningBox"), list = $("#returningList");
+  if (mode !== "edit" && others.length) {
+    box.hidden = false;
+    list.innerHTML = "";
+    others.forEach(p => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "returning-btn";
+      const count = Array.isArray(p.learned) ? p.learned.length : 0;
+      b.innerHTML = "<span>" + esc(p.name) + "</span><small>" + esc(p.className) + " · أتقن " + toAr(count) + " كلمة</small>";
+      b.addEventListener("click", () => { closeProfileGate(); loadProfile(p, true); $("#main").scrollIntoView({ behavior: "smooth" }); });
+      list.appendChild(b);
+    });
+  } else {
+    box.hidden = true; list.innerHTML = "";
+  }
+  overlay.classList.add("open");
+  if (window.matchMedia("(pointer: fine)").matches) setTimeout(() => nameInput.focus(), 60);
+}
+function closeProfileGate() { $("#profileOverlay").classList.remove("open"); }
+$("#profileForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("#studentName").value.trim().replace(/\s+/g, " ");
+  const className = $("#studentClass").value.trim().replace(/\s+/g, " ");
+  const err = $("#profileError");
+  const fail = msg => { err.textContent = msg; err.classList.add("show"); };
+  if (name.length < 2) { fail("اكتب اسمك الكامل أولًا يا بطل ✏️"); $("#studentName").focus(); return; }
+  if (!className) { fail("اكتب فصلك أو صفّك عشان مستر محمود يعرفك 🏫"); $("#studentClass").focus(); return; }
+  const key = profileKey(name, className);
+  if (profileMode === "edit" && profile) {
+    const oldKey = profileKey(profile.name, profile.className);
+    if (key !== oldKey && store.profiles[key]) { fail("يوجد طالب آخر بهذا الاسم والفصل على هذا الجهاز."); return; }
+    delete store.profiles[oldKey];
+    profile.name = name; profile.className = className;
+    saveProfile(true); closeProfileGate(); updateReport();
+    toast("تم حفظ بياناتك يا " + name + " ✅");
+    return;
+  }
+  const existing = store.profiles[key];
+  closeProfileGate();
+  if (existing) {
+    loadProfile(existing, true);
+  } else {
+    loadProfile({ name, className, learned: [], quizzes: {}, currentDay: 0, lastActivity: Date.now(), createdAt: Date.now() }, false);
+    toast("أهلًا يا " + name + " 🎉 ابدأ اليوم الأول وعلّم «أعرفها» على كل كلمة تتقنها");
+  }
+  $("#main").scrollIntoView({ behavior: "smooth" });
+});
+$("#profileCancel").addEventListener("click", closeProfileGate);
+$("#editProfileBtn").addEventListener("click", () => openProfileGate("edit"));
+$("#switchStudentBtn").addEventListener("click", () => openProfileGate("switch"));
+let resetArmed = false, resetTimer = null;
+$("#resetProgressBtn").addEventListener("click", e => {
+  if (!profile) return;
+  if (!resetArmed) {
+    resetArmed = true;
+    e.currentTarget.textContent = "متأكد؟ اضغط مرة أخرى للتصفير";
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => { resetArmed = false; e.currentTarget.textContent = "تصفير تقدّمي"; }, 4000);
+    return;
+  }
+  clearTimeout(resetTimer); resetArmed = false;
+  e.currentTarget.textContent = "تصفير تقدّمي";
+  learned = new Set(); profile.quizzes = {}; currentDay = 0;
+  saveProfile(true); renderDay(false); updateReport();
+  toast("بدأنا من جديد يا " + profile.name + " — بالتوفيق 💪");
+});
+$("#copyReportBtn").addEventListener("click", async () => {
+  if (!profile) return;
+  const text = reportText();
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("تم نسخ تقريرك ✅ الصقه في رسالة لمستر محمود");
+  } catch (err) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e2) {}
+    ta.remove();
+    toast(ok ? "تم نسخ تقريرك ✅ الصقه في رسالة لمستر محمود" : "تعذّر النسخ — استخدم زر واتساب");
+  }
+});
+function recordQuiz(score, total) {
+  if (!profile || !quiz || quiz.recorded) return;
+  quiz.recorded = true;
+  const key = String(currentDay);
+  const q = profile.quizzes[key] || { attempts: 0, correct: 0, questions: 0, best: 0, last: 0, at: 0 };
+  q.attempts++; q.correct += score; q.questions += total;
+  q.best = Math.max(q.best, score); q.last = score; q.at = Date.now();
+  profile.quizzes[key] = q;
+  saveProfile(true);
+  updateReport();
+}
+function initProfile() {
+  const active = store.activeKey && store.profiles[store.activeKey];
+  if (active) {
+    profile = active;
+    if (!profile.quizzes) profile.quizzes = {};
+    learned = new Set(Array.isArray(profile.learned) ? profile.learned.filter(i => WORDS[i]) : []);
+    currentDay = Math.min(99, Math.max(0, profile.currentDay || 0));
+  }
+}
 
 const grid = $("#grid"), daySelect = $("#daySelect"), indexGrid = $("#indexGrid");
 const toastEl = $("#toast");
@@ -1627,6 +1997,7 @@ function updateProgress() {
     const dot = chip.querySelector(".done-dot");
     if (dot) dot.textContent = done === 10 ? " ✓ مكتمل" : (done > 0 ? ` · ${toAr(done)}/١٠` : "");
   });
+  updateReport();
 }
 function renderDay(scroll) {
   searching = false;
@@ -1641,6 +2012,7 @@ function renderDay(scroll) {
   $("#prevDay").disabled = currentDay === 0;
   $("#nextDay").disabled = currentDay === 99;
   $$(".day-chip", indexGrid).forEach((chip, i) => chip.classList.toggle("current", i === currentDay));
+  saveProfile(false);
   updateProgress();
   if (scroll) $("#main").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -1679,7 +2051,7 @@ DAYS.forEach((day, i) => {
 daySelect.addEventListener("change", () => { currentDay = Number(daySelect.value); renderDay(false); });
 $("#prevDay").addEventListener("click", () => { if (currentDay > 0) { currentDay--; renderDay(false); } });
 $("#nextDay").addEventListener("click", () => { if (currentDay < 99) { currentDay++; renderDay(false); } });
-$("#startBtn").addEventListener("click", () => { currentDay = 0; renderDay(true); });
+$("#startBtn").addEventListener("click", () => { if (!profile) { openProfileGate("new"); return; } if (learned.size === 0) currentDay = 0; renderDay(true); });
 $("#randomBtn").addEventListener("click", () => { currentDay = Math.floor(Math.random() * 100); renderDay(true); });
 
 let searchTimer = null;
@@ -1791,6 +2163,7 @@ grid.addEventListener("click", e => {
     card.classList.toggle("learned", isLearned);
     btn.setAttribute("aria-pressed", String(isLearned));
     btn.textContent = isLearned ? "أعرفها ✓" : "أعرفها";
+    saveProfile(true);
     updateProgress();
     const dayDone = WORDS.filter(x => x.day === w.day && learned.has(x.idx)).length;
     if (isLearned && dayDone === 10) {
@@ -1822,6 +2195,7 @@ function confetti() {
 const quizOverlay = $("#quizOverlay"), quizCard = $("#quizCard");
 let quiz = null;
 function openQuiz() {
+  if (!profile) { openProfileGate("new"); return; }
   stopSpeech();
   const items = shuffle(WORDS.filter(w => w.day === currentDay));
   quiz = { items, i: 0, score: 0, answered: false };
@@ -1885,6 +2259,7 @@ function renderQuizFinal() {
         <button type="button" class="tool-btn" id="quizDone">إغلاق</button>
       </div>
     </div>`;
+  recordQuiz(score, total);
   if (score === total) confetti();
   $("#quizAgain").addEventListener("click", openQuiz);
   $("#quizDone").addEventListener("click", closeQuiz);
@@ -1893,9 +2268,12 @@ function renderQuizFinal() {
 }
 $("#quizBtn").addEventListener("click", openQuiz);
 quizOverlay.addEventListener("click", e => { if (e.target === quizOverlay) closeQuiz(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeQuiz(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeQuiz(); if (profile) closeProfileGate(); } });
 
+initProfile();
 renderDay(false);
+updateReport();
+if (!profile) openProfileGate("new");
 </script>
 </body>
 </html>
