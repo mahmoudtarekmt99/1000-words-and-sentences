@@ -448,7 +448,7 @@
       <button class="btn btn-gold" id="copyReportBtn" type="button">نسخ التقرير</button>
     </div>
     <div class="report-foot">
-      <button class="link-btn" id="editProfileBtn" type="button">تعديل الاسم أو الفصل</button>
+      <button class="link-btn" id="editProfileBtn" type="button">تعديل الاسم أو العمر</button>
       <button class="link-btn" id="switchStudentBtn" type="button">أنا طالب آخر</button>
       <button class="link-btn danger" id="resetProgressBtn" type="button">تصفير تقدّمي</button>
     </div>
@@ -496,7 +496,7 @@
   <div class="profile-card">
     <div class="p-emoji" aria-hidden="true">🎒</div>
     <h2 id="profileTitle">أهلًا بك يا بطل!</h2>
-    <p class="p-sub">اكتب اسمك وفصلك قبل ما تبدأ، عشان مستر محمود يتابع تقدمك ويعرف مستواك.</p>
+    <p class="p-sub">اكتب اسمك وعمرك قبل ما تبدأ، عشان مستر محمود يتابع تقدمك ويعرف مستواك.</p>
     <div class="returning" id="returningBox" hidden>
       <h3>رجعت تكمّل؟ اختر اسمك:</h3>
       <div class="returning-list" id="returningList"></div>
@@ -508,13 +508,8 @@
         <input id="studentName" name="studentName" type="text" autocomplete="name" maxlength="60" placeholder="اكتب اسمك الكامل" />
       </div>
       <div class="field">
-        <label for="studentClass">الفصل / الصف *</label>
-        <input id="studentClass" name="studentClass" type="text" maxlength="30" placeholder="مثال: 4A أو الصف الرابع" list="classSuggestions" />
-        <datalist id="classSuggestions">
-          <option value="4A"></option><option value="4B"></option><option value="4C"></option><option value="4D"></option>
-          <option value="5A"></option><option value="9A"></option>
-          <option value="الصف الرابع"></option><option value="الصف الخامس"></option><option value="الصف التاسع"></option>
-        </datalist>
+        <label for="studentClass">العمر *</label>
+        <input id="studentClass" name="studentClass" type="number" min="3" max="99" inputmode="numeric" placeholder="مثال: 10" />
       </div>
       <button class="btn btn-gold profile-submit" id="profileSubmit" type="submit">ابدأ التعلّم</button>
       <button class="tool-btn profile-cancel" id="profileCancel" type="button" hidden>إلغاء</button>
@@ -1727,7 +1722,7 @@ function reportText() {
   const lines = [
     "🌟 تقرير تقدّمي — 1000 كلمة وجملة 🌟",
     "👤 الاسم: " + profile.name,
-    "🏫 الفصل: " + profile.className,
+    "🎂 العمر: " + profile.className,
     "📚 كلمات أتقنتها: " + st.words + " من 1000 (" + st.percent + "٪)",
     "📅 أيام مكتملة: " + st.completedDays + " من 100",
     st.quizAvg === null
@@ -1746,7 +1741,7 @@ function updateReport() {
   card.hidden = false;
   $("#reportAvatar").textContent = profile.name.trim().charAt(0) || "؟";
   $("#reportName").textContent = "أهلًا يا " + profile.name + " 👋";
-  $("#reportClass").textContent = "الفصل: " + profile.className + " · أنت الآن في اليوم " + toAr(currentDay + 1) + " من ١٠٠";
+  $("#reportClass").textContent = "العمر: " + profile.className + " · أنت الآن في اليوم " + toAr(currentDay + 1) + " من ١٠٠";
   $("#reportLevel").textContent = "⭐ المستوى " + toAr(st.level.n) + " — " + st.level.title;
   $("#statWords").textContent = toAr(st.words);
   $("#statDays").textContent = toAr(st.completedDays);
@@ -1800,7 +1795,7 @@ function openProfileGate(mode) {
       const b = document.createElement("button");
       b.type = "button"; b.className = "returning-btn";
       const count = Array.isArray(p.learned) ? p.learned.length : 0;
-      b.innerHTML = "<span>" + esc(p.name) + "</span><small>" + esc(p.className) + " · أتقن " + toAr(count) + " كلمة</small>";
+      b.innerHTML = "<span>" + esc(p.name) + "</span><small>" + "العمر " + esc(p.className) + " · أتقن " + toAr(count) + " كلمة</small>";
       b.addEventListener("click", () => { closeProfileGate(); loadProfile(p, true); $("#main").scrollIntoView({ behavior: "smooth" }); });
       list.appendChild(b);
     });
@@ -1818,11 +1813,11 @@ $("#profileForm").addEventListener("submit", e => {
   const err = $("#profileError");
   const fail = msg => { err.textContent = msg; err.classList.add("show"); };
   if (name.length < 2) { fail("اكتب اسمك الكامل أولًا يا بطل ✏️"); $("#studentName").focus(); return; }
-  if (!className) { fail("اكتب فصلك أو صفّك عشان مستر محمود يعرفك 🏫"); $("#studentClass").focus(); return; }
+  if (!/^\d+$/.test(className) || +className < 3 || +className > 99) { fail("اكتب عمرك بالأرقام عشان مستر محمود يعرفك 🎂"); $("#studentClass").focus(); return; }
   const key = profileKey(name, className);
   if (profileMode === "edit" && profile) {
     const oldKey = profileKey(profile.name, profile.className);
-    if (key !== oldKey && store.profiles[key]) { fail("يوجد طالب آخر بهذا الاسم والفصل على هذا الجهاز."); return; }
+    if (key !== oldKey && store.profiles[key]) { fail("يوجد طالب آخر بهذا الاسم والعمر على هذا الجهاز."); return; }
     delete store.profiles[oldKey];
     profile.name = name; profile.className = className;
     saveProfile(true); closeProfileGate(); updateReport();

@@ -18,7 +18,7 @@ audio{width:260px;max-width:100%}.hidden{display:none}.err{color:#b42318;font-we
 </head>
 <body><main class="wrap">
 <h1>👨‍🏫 لوحة متابعة الطلاب</h1>
-<p class="muted">1000 كلمة وجملة — الأسماء والفصول والتقدّم والاختبارات والتسجيلات الصوتية</p>
+<p class="muted">1000 كلمة وجملة — الأسماء والأعمار والتقدّم والاختبارات والتسجيلات الصوتية</p>
 
 <section class="card" id="loginCard">
   <h2>دخول المعلم</h2>
@@ -33,13 +33,13 @@ audio{width:260px;max-width:100%}.hidden{display:none}.err{color:#b42318;font-we
 <section class="card hidden" id="dash">
   <div class="row">
     <strong id="summary"></strong>
-    <select id="classFilter"><option value="">كل الفصول</option></select>
+    <select id="classFilter"><option value="">كل الأعمار</option></select>
     <input id="search" placeholder="ابحث بالاسم">
     <button class="ghost" id="refreshBtn">تحديث</button>
     <button class="ghost" id="logoutBtn">خروج</button>
   </div>
   <div style="overflow:auto"><table>
-    <thead><tr><th>الطالب</th><th>الفصل</th><th>الكلمات</th><th>أيام مكتملة</th><th>اليوم الحالي</th><th>الاختبارات</th><th>آخر نشاط</th><th>التسجيلات</th><th>إجراءات</th></tr></thead>
+    <thead><tr><th>الطالب</th><th>العمر</th><th>الكلمات</th><th>أيام مكتملة</th><th>اليوم الحالي</th><th>الاختبارات</th><th>آخر نشاط</th><th>التسجيلات</th><th>إجراءات</th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
 </section>
@@ -92,7 +92,7 @@ async function load() {
   if (error) { $("summary").textContent = "تعذّر التحميل: " + error.message; return; }
   students = data || [];
   const classes = [...new Set(students.map(s => s.class_name))].sort();
-  $("classFilter").innerHTML = '<option value="">كل الفصول</option>' +
+  $("classFilter").innerHTML = '<option value="">كل الأعمار</option>' +
     classes.map(c => `<option>${esc(c)}</option>`).join("");
   render();
 }
