@@ -12,7 +12,7 @@ button{background:#2456d6;color:#fff;border:0;font-weight:900;cursor:pointer}
 button.ghost{background:#eef2ff;color:#2456d6}button.warn{background:#fff4e5;color:#b54708}button.danger{background:#fef3f2;color:#b42318}button.ok{background:#ecfdf3;color:#067647}textarea{font:inherit;width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #ccd3e0}.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.82rem;font-weight:900}.badge.blocked{background:#fef3f2;color:#b42318}.badge.warned{background:#fff4e5;color:#b54708}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:8px 12px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #e6eaf2;text-align:right;vertical-align:top}
 .bar{height:9px;background:#e8edf7;border-radius:99px;overflow:hidden;min-width:110px}.bar i{display:block;height:100%;background:#159a5c}
-audio{width:260px;max-width:100%}.hidden{display:none}.err{color:#b42318;font-weight:800}
+audio{width:260px;max-width:100%}.gradeRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}.gradeRow input{flex:1;min-width:180px}.gradeBadge{background:#ecfdf3;color:#067647}.hidden{display:none}.err{color:#b42318;font-weight:800}
 @media(max-width:700px){table{font-size:.9rem}th:nth-child(5),td:nth-child(5){display:none}}
 </style>
 </head>
@@ -143,12 +143,35 @@ async function loadRecordings(studentId, name) {
       — اليوم ${r.day + 1} · ${new Date(r.created_at).toLocaleString("ar-EG")}
       <div dir="ltr">${esc(r.sentence || "")}</div>
       ${signed ? `<audio controls preload="none" src="${signed.signedUrl}"></audio>` : "تعذّر فتح الصوت"}
+      ${r.grade?`<div><span class="badge gradeBadge">⭐ تقييمك: ${esc(r.grade)}</span>${r.grade_comment?` <span class="muted">${esc(r.grade_comment)}</span>`:""}</div>`:""}
+      <div class="gradeRow">
+        <select id="grade-${r.id}">
+          ${["ممتاز ⭐","جيد جدًا 👏","جيد 👍","حاول مرة أخرى 💪"].map(g=>`<option ${r.grade===g?"selected":""}>${g}</option>`).join("")}
+        </select>
+        <input id="gcomment-${r.id}" maxlength="300" placeholder="تعليق للطالب (اختياري)" value="${esc(r.grade_comment||"")}">
+        <button data-grade="${r.id}">إرسال التقييم ⭐</button>
+        <strong id="gstatus-${r.id}"></strong>
+      </div>
       </div>`);
   }
   $("recList").innerHTML = parts.join("");
+  document.querySelectorAll("[data-grade]").forEach(b =>
+    b.addEventListener("click", () => gradeRecording(b.dataset.grade)));
   $("recCard").scrollIntoView({ behavior: "smooth" });
 }
 
+async function gradeRecording(id) {
+  const grade = $("grade-"+id).value;
+  const comment = $("gcomment-"+id).value.trim() || null;
+  const st = $("gstatus-"+id); st.textContent = "جارٍ الإرسال…";
+  const { error } = await client.from("recordings").update({
+    grade, grade_comment: comment,
+    graded_at: new Date().toISOString(), grade_seen_at: null
+  }).eq("id", id);
+  st.textContent = error
+    ? (/grade/.test(error.message||"") ? "لازم تشغّل ملف supabase-recording-grades.sql في Supabase SQL Editor الأول." : "تعذّر: "+error.message)
+    : "✅ وصل التقييم، هيظهر للطالب كإشعار عند فتح الموقع.";
+}
 let warnStudentId = null;
 function actionError(error) {
   return /blocked|warning/.test(error.message || "")

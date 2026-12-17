@@ -92,6 +92,29 @@
             .eq("id", studentId(profile));
         });
       }
+      // Recording grade notification: newest unseen grade
+      try {
+        const { data: graded } = await client.from("recordings")
+          .select("id,word,grade,grade_comment,graded_at,grade_seen_at")
+          .eq("student_id", studentId(profile)).not("grade","is",null)
+          .order("graded_at",{ascending:false}).limit(5);
+        const unseen = (graded||[]).find(r => r.graded_at &&
+          (!r.grade_seen_at || new Date(r.grade_seen_at) < new Date(r.graded_at)));
+        if (unseen && !document.getElementById("gradeOverlay")) {
+          const el = overlay("gradeOverlay",
+            '<div style="font-size:52px">⭐</div><h2 style="margin:8px 0">قيّمك مستر محمود!</h2>' +
+            '<p style="font-weight:800;line-height:2;font-size:1.15rem">تقييمك على تسجيل كلمة <span dir="ltr">' + escHtml(unseen.word) + '</span>:<br>' + escHtml(unseen.grade) + "</p>" +
+            (unseen.grade_comment ? '<p style="font-weight:700;line-height:1.9">💬 ' + escHtml(unseen.grade_comment) + "</p>" : "") +
+            '<button id="gradeOk" style="font:inherit;font-weight:900;background:#159a5c;color:#fff;border:0;border-radius:12px;padding:12px 34px;cursor:pointer">شكرًا يا مستر ❤️</button>',
+            "rgba(23,35,59,.55)");
+          el.querySelector("#gradeOk").addEventListener("click", async () => {
+            hideOverlay("gradeOverlay");
+            el.remove();
+            await client.from("recordings")
+              .update({ grade_seen_at: new Date().toISOString() }).eq("id", unseen.id);
+          });
+        }
+      } catch (e) { /* grade columns may not exist yet */ }
     } catch (e) { /* columns may not exist yet before SQL migration; site keeps working */ }
   }
 
