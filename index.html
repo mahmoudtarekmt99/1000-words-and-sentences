@@ -518,7 +518,7 @@
       </div>
       <button class="btn btn-gold profile-submit" id="profileSubmit" type="submit">ابدأ التعلّم</button>
       <button class="tool-btn profile-cancel" id="profileCancel" type="button" hidden>إلغاء</button>
-      <p class="profile-note">تقدّمك يُحفظ على هذا الجهاز، وابعث تقريرك لمستر محمود من بطاقة الطالب.</p>
+      <p class="profile-note">تقدّمك وتسجيلاتك تصل إلى مستر محمود تلقائيًا عند تفعيل المتابعة.</p>
     </form>
   </div>
 </div>
@@ -1684,6 +1684,9 @@ function saveProfile(touch) {
   store.profiles[profileKey(profile.name, profile.className)] = profile;
   store.activeKey = profileKey(profile.name, profile.className);
   persistStore();
+  if (window.CentralTracking) {
+    try { window.CentralTracking.sync(profile, typeof getStats === "function" ? getStats() : null); } catch (e) {}
+  }
 }
 const LEVEL_TITLES = ["بداية الطريق 🌱","ناشئ ⭐","صاعد 🚀","متقدّم 💪","قوي 🔥","متميّز 🏅","بطل الكلمات 🏆","نجم الإنجليزية 🌟","خبير 👑","أسطورة الألف كلمة 🎓"];
 function levelOf(count) {
@@ -2134,6 +2137,10 @@ async function toggleRecord(btn, card) {
     if (recStream) recStream.getTracks().forEach(t => t.stop());
     recorder = null; recBtn = null;
     toast("تم التسجيل — اضغط تشغيل واسمع صوتك");
+    if (window.CentralTracking && profile) {
+      const w = WORDS[Number(card.dataset.idx)];
+      window.CentralTracking.uploadRecording(profile, w, blob).catch(() => {});
+    }
   };
   recorder.start();
   btn.classList.add("recording");
@@ -2275,5 +2282,9 @@ renderDay(false);
 updateReport();
 if (!profile) openProfileGate("new");
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="tracking.js"></script>
+<script>if(window.CentralTracking&&typeof profile!=="undefined"&&profile)window.CentralTracking.sync(profile,getStats());</script>
 </body>
 </html>

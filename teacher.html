@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة متابعة الطلاب — 1000 كلمة وجملة</title>
+<style>
+body{font-family:system-ui,Tahoma,Arial,sans-serif;background:#f4f6fb;color:#17233b;margin:0;padding:20px}
+.wrap{max-width:1100px;margin:auto}h1{margin:0 0 6px}.muted{color:#667085;font-weight:700}
+.card{background:#fff;border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 4px 24px #0001}
+input,select,button{font:inherit;padding:11px 14px;border-radius:12px;border:1px solid #ccd3e0}
+button{background:#2456d6;color:#fff;border:0;font-weight:900;cursor:pointer}
+button.ghost{background:#eef2ff;color:#2456d6}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #e6eaf2;text-align:right;vertical-align:top}
+.bar{height:9px;background:#e8edf7;border-radius:99px;overflow:hidden;min-width:110px}.bar i{display:block;height:100%;background:#159a5c}
+audio{width:260px;max-width:100%}.hidden{display:none}.err{color:#b42318;font-weight:800}
+@media(max-width:700px){table{font-size:.9rem}th:nth-child(5),td:nth-child(5){display:none}}
+</style>
+</head>
+<body><main class="wrap">
+<h1>👨‍🏫 لوحة متابعة الطلاب</h1>
+<p class="muted">1000 كلمة وجملة — الأسماء والفصول والتقدّم والاختبارات والتسجيلات الصوتية</p>
+
+<section class="card" id="loginCard">
+  <h2>دخول المعلم</h2>
+  <div class="row">
+    <input id="email" type="email" placeholder="بريد المعلم" autocomplete="username">
+    <input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+    <button id="loginBtn">دخول</button>
+  </div>
+  <p class="err" id="loginErr"></p>
+</section>
+
+<section class="card hidden" id="dash">
+  <div class="row">
+    <strong id="summary"></strong>
+    <select id="classFilter"><option value="">كل الفصول</option></select>
+    <input id="search" placeholder="ابحث بالاسم">
+    <button class="ghost" id="refreshBtn">تحديث</button>
+    <button class="ghost" id="logoutBtn">خروج</button>
+  </div>
+  <div style="overflow:auto"><table>
+    <thead><tr><th>الطالب</th><th>الفصل</th><th>الكلمات</th><th>أيام مكتملة</th><th>اليوم الحالي</th><th>الاختبارات</th><th>آخر نشاط</th><th>التسجيلات</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</section>
+
+<section class="card hidden" id="recCard">
+  <h2 id="recTitle">التسجيلات</h2>
+  <div id="recList"></div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const cfg = window.TRACKING_CONFIG || {};
+const $ = id => document.getElementById(id);
+let client = null, students = [];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function ready() {
+  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+    $("loginErr").textContent = "التتبّع المركزي غير مفعّل بعد: املأ config.js أولًا (انظر SETUP-AR.md).";
+    return false;
+  }
+  if (!client) client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  return true;
+}
+async function showDash() {
+  $("loginCard").classList.add("hidden");
+  $("dash").classList.remove("hidden");
+  await load();
+}
+async function load() {
+  const { data, error } = await client.from("students")
+    .select("*").order("last_activity", { ascending: false }).limit(1000);
+  if (error) { $("summary").textContent = "تعذّر التحميل: " + error.message; return; }
+  students = data || [];
+  const classes = [...new Set(students.map(s => s.class_name))].sort();
+  $("classFilter").innerHTML = '<option value="">كل الفصول</option>' +
+    classes.map(c => `<option>${esc(c)}</option>`).join("");
+  render();
+}
+function render() {
+  const cls = $("classFilter").value, q = $("search").value.trim();
+  const list = students.filter(s =>
+    (!cls || s.class_name === cls) && (!q || s.name.includes(q)));
+  $("summary").textContent = `الطلاب: ${list.length} من ${students.length}`;
+  $("rows").innerHTML = list.map(s => `<tr>
+    <td><strong>${esc(s.name)}</strong></td><td>${esc(s.class_name)}</td>
+    <td>${s.words_count}/1000<div class="bar"><i style="width:${s.words_count/10}%"></i></div></td>
+    <td>${s.completed_days}/100</td><td>${(s.current_day ?? 0) + 1}</td>
+    <td>${s.quiz_avg === null ? "—" : s.quiz_avg + "٪"} (${s.quiz_attempts || 0})</td>
+    <td>${new Date(s.last_activity).toLocaleString("ar-EG")}</td>
+    <td><button class="ghost" data-rec="${s.id}" data-name="${esc(s.name)}">🎧 استمع</button></td>
+  </tr>`).join("") || '<tr><td colspan="8">لا يوجد طلاب بعد.</td></tr>';
+  document.querySelectorAll("[data-rec]").forEach(b =>
+    b.addEventListener("click", () => loadRecordings(b.dataset.rec, b.dataset.name)));
+}
+async function loadRecordings(studentId, name) {
+  $("recCard").classList.remove("hidden");
+  $("recTitle").textContent = "🎧 تسجيلات " + name;
+  $("recList").innerHTML = "جارٍ التحميل…";
+  const { data, error } = await client.from("recordings")
+    .select("*").eq("student_id", studentId)
+    .order("created_at", { ascending: false }).limit(200);
+  if (error) { $("recList").textContent = error.message; return; }
+  if (!data.length) { $("recList").textContent = "لا توجد تسجيلات بعد."; return; }
+  const parts = [];
+  for (const r of data) {
+    const { data: signed } = await client.storage.from("recordings")
+      .createSignedUrl(r.storage_path, 3600);
+    parts.push(`<div class="card"><strong dir="ltr">${esc(r.word)}</strong>
+      — اليوم ${r.day + 1} · ${new Date(r.created_at).toLocaleString("ar-EG")}
+      <div dir="ltr">${esc(r.sentence || "")}</div>
+      ${signed ? `<audio controls preload="none" src="${signed.signedUrl}"></audio>` : "تعذّر فتح الصوت"}
+      </div>`);
+  }
+  $("recList").innerHTML = parts.join("");
+  $("recCard").scrollIntoView({ behavior: "smooth" });
+}
+$("loginBtn").addEventListener("click", async () => {
+  if (!ready()) return;
+  const { error } = await client.auth.signInWithPassword({
+    email: $("email").value.trim(), password: $("password").value
+  });
+  if (error) { $("loginErr").textContent = "بيانات الدخول غير صحيحة."; return; }
+  showDash();
+});
+$("refreshBtn").addEventListener("click", load);
+$("classFilter").addEventListener("change", render);
+$("search").addEventListener("input", render);
+$("logoutBtn").addEventListener("click", async () => {
+  await client.auth.signOut(); location.reload();
+});
+(async () => {
+  if (!ready()) return;
+  const { data } = await client.auth.getSession();
+  if (data.session && data.session.user.email) showDash();
+})();
+</script>
+</body></html>
