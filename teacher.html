@@ -9,7 +9,7 @@ body{font-family:system-ui,Tahoma,Arial,sans-serif;background:#f4f6fb;color:#172
 .card{background:#fff;border-radius:18px;padding:18px;margin:16px 0;box-shadow:0 4px 24px #0001}
 input,select,button{font:inherit;padding:11px 14px;border-radius:12px;border:1px solid #ccd3e0}
 button{background:#2456d6;color:#fff;border:0;font-weight:900;cursor:pointer}
-button.ghost{background:#eef2ff;color:#2456d6}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button.ghost{background:#eef2ff;color:#2456d6}button.warn{background:#fff4e5;color:#b54708}button.danger{background:#fef3f2;color:#b42318}button.ok{background:#ecfdf3;color:#067647}textarea{font:inherit;width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #ccd3e0}.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.82rem;font-weight:900}.badge.blocked{background:#fef3f2;color:#b42318}.badge.warned{background:#fff4e5;color:#b54708}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{padding:8px 12px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #e6eaf2;text-align:right;vertical-align:top}
 .bar{height:9px;background:#e8edf7;border-radius:99px;overflow:hidden;min-width:110px}.bar i{display:block;height:100%;background:#159a5c}
 audio{width:260px;max-width:100%}.hidden{display:none}.err{color:#b42318;font-weight:800}
@@ -39,9 +39,24 @@ audio{width:260px;max-width:100%}.hidden{display:none}.err{color:#b42318;font-we
     <button class="ghost" id="logoutBtn">خروج</button>
   </div>
   <div style="overflow:auto"><table>
-    <thead><tr><th>الطالب</th><th>الفصل</th><th>الكلمات</th><th>أيام مكتملة</th><th>اليوم الحالي</th><th>الاختبارات</th><th>آخر نشاط</th><th>التسجيلات</th></tr></thead>
+    <thead><tr><th>الطالب</th><th>الفصل</th><th>الكلمات</th><th>أيام مكتملة</th><th>اليوم الحالي</th><th>الاختبارات</th><th>آخر نشاط</th><th>التسجيلات</th><th>إجراءات</th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
+</section>
+
+<section class="card hidden" id="warnCard">
+  <h2 id="warnTitle">⚠️ إرسال إنذار</h2>
+  <div class="row" id="warnPresets">
+    <button class="ghost" data-preset="لم تدخل تحدي اليوم ولم تسمع الكلمات. ادخل اليوم وسجّل صوتك حتى لا يتوقف حسابك.">لم يدخل اليوم</button>
+    <button class="ghost" data-preset="لم تسجّل صوتك اليوم. سجّل الكلمات بصوتك الآن من فضلك.">لم يسجّل صوته</button>
+    <button class="ghost" data-preset="تقدّمك متوقف منذ أيام. ابدأ يومًا جديدًا اليوم ولو عشر كلمات فقط.">تقدّم متوقف</button>
+  </div>
+  <p><textarea id="warnText" rows="3" maxlength="500" placeholder="اكتب رسالة الإنذار للطالب… ستظهر له عند فتح الموقع"></textarea></p>
+  <div class="row">
+    <button id="warnSend">إرسال الإنذار ⚠️</button>
+    <button class="ghost" id="warnCancel">إلغاء</button>
+    <strong id="warnStatus"></strong>
+  </div>
 </section>
 
 <section class="card hidden" id="recCard">
@@ -87,15 +102,29 @@ function render() {
     (!cls || s.class_name === cls) && (!q || s.name.includes(q)));
   $("summary").textContent = `الطلاب: ${list.length} من ${students.length}`;
   $("rows").innerHTML = list.map(s => `<tr>
-    <td><strong>${esc(s.name)}</strong></td><td>${esc(s.class_name)}</td>
+    <td><strong>${esc(s.name)}</strong>${s.blocked?' <span class="badge blocked">⛔ محظور</span>':''}${s.warning_message?' <span class="badge warned">⚠️ إنذار</span>':''}${s.warning_message?`<div class="muted" style="font-size:.85rem">${esc(s.warning_message)}</div>`:''}</td><td>${esc(s.class_name)}</td>
     <td>${s.words_count}/1000<div class="bar"><i style="width:${s.words_count/10}%"></i></div></td>
     <td>${s.completed_days}/100</td><td>${(s.current_day ?? 0) + 1}</td>
     <td>${s.quiz_avg === null ? "—" : s.quiz_avg + "٪"} (${s.quiz_attempts || 0})</td>
     <td>${new Date(s.last_activity).toLocaleString("ar-EG")}</td>
     <td><button class="ghost" data-rec="${s.id}" data-name="${esc(s.name)}">🎧 استمع</button></td>
-  </tr>`).join("") || '<tr><td colspan="8">لا يوجد طلاب بعد.</td></tr>';
+    <td><div class="actions">
+      <button class="warn" data-warn="${s.id}" data-name="${esc(s.name)}">⚠️ إنذار</button>
+      ${s.warning_message?`<button class="ghost" data-unwarn="${s.id}">مسح الإنذار</button>`:""}
+      ${s.blocked?`<button class="ok" data-unblock="${s.id}" data-name="${esc(s.name)}">✅ فك الحظر</button>`
+                 :`<button class="danger" data-block="${s.id}" data-name="${esc(s.name)}">⛔ حظر</button>`}
+    </div></td>
+  </tr>`).join("") || '<tr><td colspan="9">لا يوجد طلاب بعد.</td></tr>';
   document.querySelectorAll("[data-rec]").forEach(b =>
     b.addEventListener("click", () => loadRecordings(b.dataset.rec, b.dataset.name)));
+  document.querySelectorAll("[data-warn]").forEach(b =>
+    b.addEventListener("click", () => openWarn(b.dataset.warn, b.dataset.name)));
+  document.querySelectorAll("[data-block]").forEach(b =>
+    b.addEventListener("click", () => setBlocked(b.dataset.block, b.dataset.name, true)));
+  document.querySelectorAll("[data-unblock]").forEach(b =>
+    b.addEventListener("click", () => setBlocked(b.dataset.unblock, b.dataset.name, false)));
+  document.querySelectorAll("[data-unwarn]").forEach(b =>
+    b.addEventListener("click", () => clearWarning(b.dataset.unwarn)));
 }
 async function loadRecordings(studentId, name) {
   $("recCard").classList.remove("hidden");
@@ -119,6 +148,49 @@ async function loadRecordings(studentId, name) {
   $("recList").innerHTML = parts.join("");
   $("recCard").scrollIntoView({ behavior: "smooth" });
 }
+
+let warnStudentId = null;
+function actionError(error) {
+  return /blocked|warning/.test(error.message || "")
+    ? "لازم تشغّل ملف supabase-teacher-actions.sql في Supabase SQL Editor الأول."
+    : "تعذّر التنفيذ: " + error.message;
+}
+function openWarn(id, name) {
+  warnStudentId = id;
+  $("warnTitle").textContent = "⚠️ إرسال إنذار إلى " + name;
+  $("warnText").value = ""; $("warnStatus").textContent = "";
+  $("warnCard").classList.remove("hidden");
+  $("warnCard").scrollIntoView({ behavior: "smooth" });
+  $("warnText").focus();
+}
+async function setBlocked(id, name, blocked) {
+  if (!confirm(blocked ? `حظر ${name}؟ لن يستطيع استخدام الموقع حتى تفك الحظر.`
+                       : `فك حظر ${name} وإعادة تفعيله؟`)) return;
+  const { error } = await client.from("students").update({ blocked }).eq("id", id);
+  if (error) { alert(actionError(error)); return; }
+  await load();
+}
+async function clearWarning(id) {
+  const { error } = await client.from("students")
+    .update({ warning_message: null, warning_at: null, warning_seen_at: null }).eq("id", id);
+  if (error) { alert(actionError(error)); return; }
+  await load();
+}
+document.querySelectorAll("[data-preset]").forEach(b =>
+  b.addEventListener("click", () => { $("warnText").value = b.dataset.preset; }));
+$("warnCancel").addEventListener("click", () => $("warnCard").classList.add("hidden"));
+$("warnSend").addEventListener("click", async () => {
+  const msg = $("warnText").value.trim();
+  if (!warnStudentId || !msg) { $("warnStatus").textContent = "اكتب الرسالة أولًا."; return; }
+  $("warnSend").disabled = true;
+  const { error } = await client.from("students").update({
+    warning_message: msg, warning_at: new Date().toISOString(), warning_seen_at: null
+  }).eq("id", warnStudentId);
+  $("warnSend").disabled = false;
+  if (error) { $("warnStatus").textContent = actionError(error); return; }
+  $("warnStatus").textContent = "✅ وصل الإنذار، سيظهر للطالب عند فتح الموقع.";
+  await load();
+});
 $("loginBtn").addEventListener("click", async () => {
   if (!ready()) return;
   const { error } = await client.auth.signInWithPassword({

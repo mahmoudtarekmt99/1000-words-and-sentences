@@ -3,7 +3,7 @@
 (function () {
   const cfg = window.TRACKING_CONFIG || {};
   const enabled = !!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase);
-  let client = null, user = null, timer = null, lastPayload = null;
+  let client = null, user = null, timer = null, lastPayload = null, pollTimer = null, blockedNow = false;
 
   function statusEl() {
     let el = document.getElementById("syncStatus");
@@ -41,6 +41,60 @@
     return profile.centralId;
   }
 
+
+  function overlay(id, html, bg) {
+    let el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement("div");
+      el.id = id;
+      el.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:" + bg;
+      document.body.appendChild(el);
+    }
+    el.innerHTML = '<div dir="rtl" style="background:#fff;color:#17233b;max-width:520px;width:100%;border-radius:20px;padding:26px;text-align:center;font-family:system-ui,Tahoma,Arial,sans-serif;box-shadow:0 12px 40px #0004">' + html + "</div>";
+    el.style.display = "flex";
+    return el;
+  }
+  function hideOverlay(id) { const el = document.getElementById(id); if (el) el.style.display = "none"; }
+  const escHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  async function checkTeacherActions(profile) {
+    if (!profile || !(await init())) return;
+    try {
+      // Blocked if this profile OR any profile from this device/account is blocked
+      // (so switching profile on the same device does not bypass the block).
+      const { data: blockedRows } = await client.from("students")
+        .select("id,name").eq("owner", user.id).eq("blocked", true).limit(1);
+      if (blockedRows && blockedRows.length) {
+        blockedNow = true;
+        overlay("blockedOverlay",
+          '<div style="font-size:52px">⛔</div><h2 style="margin:8px 0">تم إيقاف حسابك مؤقتًا</h2>' +
+          '<p style="font-weight:700;line-height:1.9">يا ' + escHtml(profile.name) + '، أوقف مستر محمود استخدامك للموقع حاليًا.<br>تواصل مع مستر محمود لمعرفة السبب وإعادة التفعيل.</p>',
+          "rgba(23,35,59,.92)");
+        setStatus("⛔ حسابك موقوف — تواصل مع مستر محمود.");
+        return;
+      }
+      blockedNow = false;
+      hideOverlay("blockedOverlay");
+      const { data: row } = await client.from("students")
+        .select("warning_message,warning_at,warning_seen_at")
+        .eq("id", studentId(profile)).maybeSingle();
+      if (row && row.warning_message && row.warning_at &&
+          (!row.warning_seen_at || new Date(row.warning_seen_at) < new Date(row.warning_at))) {
+        const el = overlay("warningOverlay",
+          '<div style="font-size:52px">⚠️</div><h2 style="margin:8px 0">رسالة من مستر محمود</h2>' +
+          '<p style="font-weight:800;line-height:2;font-size:1.1rem">' + escHtml(row.warning_message) + "</p>" +
+          '<button id="warningOk" style="font:inherit;font-weight:900;background:#2456d6;color:#fff;border:0;border-radius:12px;padding:12px 34px;cursor:pointer">فهمت ✅</button>',
+          "rgba(23,35,59,.55)");
+        el.querySelector("#warningOk").addEventListener("click", async () => {
+          hideOverlay("warningOverlay");
+          await client.from("students")
+            .update({ warning_seen_at: new Date().toISOString() })
+            .eq("id", studentId(profile));
+        });
+      }
+    } catch (e) { /* columns may not exist yet before SQL migration; site keeps working */ }
+  }
+
   async function syncNow(profile, stats) {
     if (!profile) return;
     lastPayload = { profile, stats };
@@ -64,12 +118,17 @@
       updated_at: new Date().toISOString()
     };
     const { error } = await client.from("students").upsert(row);
-    setStatus(error ? "تعذّرت المزامنة الآن — سيُحاول مجددًا." :
+    if (!blockedNow) setStatus(error ? "تعذّرت المزامنة الآن — سيُحاول مجددًا." :
       "✅ تقدّمك يصل إلى مستر محمود تلقائيًا.");
+    checkTeacherActions(profile);
+    if (!pollTimer) pollTimer = setInterval(() => {
+      if (lastPayload) checkTeacherActions(lastPayload.profile);
+    }, 45000);
   }
 
   window.CentralTracking = {
     enabled,
+    check: checkTeacherActions,
     sync(profile, stats) {
       clearTimeout(timer);
       timer = setTimeout(() => syncNow(profile, stats).catch(() => {}), 1200);
