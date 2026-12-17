@@ -1915,7 +1915,7 @@ if ("speechSynthesis" in window) {
 }
 function speakOnce(text, token) {
   return new Promise(resolve => {
-    if (!("speechSynthesis" in window)) { resolve(false); return; }
+    if (!("speechSynthesis" in window)) { try{var a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q='+encodeURIComponent(text.slice(0,180)));a.onended=function(){resolve(true)};a.onerror=function(){resolve(false)};a.play().catch(function(){resolve(false)})}catch(e){resolve(false)} return; }
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "en-US";
     if (enVoice) u.voice = enVoice;
@@ -1924,7 +1924,7 @@ function speakOnce(text, token) {
     let done = false;
     const finish = ok => { if (!done) { done = true; resolve(ok); } };
     u.onend = () => finish(true);
-    u.onerror = () => finish(false);
+    u.onerror = () => { try{var a=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q="+encodeURIComponent(text.slice(0,180)));a.onended=function(){finish(true)};a.play().catch(function(){finish(false)})}catch(e){finish(false)} };
     speechSynthesis.speak(u);
     setTimeout(() => finish(true), Math.max(4000, text.length * 320));
   });
@@ -2281,5 +2281,38 @@ if (!profile) openProfileGate("new");
 <script src="config.js"></script>
 <script src="tracking.js"></script>
 <script>if(window.CentralTracking&&typeof profile!=="undefined"&&profile)window.CentralTracking.sync(profile,getStats());</script>
+
+<script>
+(function(){
+var inFB=/FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+function fallbackAudio(text,slow){
+ try{var a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q='+encodeURIComponent(text.slice(0,180)));a.playbackRate=slow?0.75:1;var p=a.play();if(p)p.catch(function(){showChrome()});return true}catch(e){showChrome();return false}
+}
+function showChrome(){
+ if(document.getElementById('chromeHint'))return;
+ var d=document.createElement('div');d.id='chromeHint';d.style.cssText='position:fixed;left:12px;right:12px;bottom:86px;z-index:99999;background:#123;color:#fff;padding:14px;border-radius:16px;text-align:center;font-weight:700';
+ d.innerHTML='الصوت محجوب جوه فيسبوك 🔊<br><a style="color:#ffd166" href="intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end">افتح في كروم</a> أو انسخ الرابط وافتحه في كروم';
+ document.body.appendChild(d);setTimeout(function(){d.remove()},9000);
+}
+function robustSpeak(text,slow){
+ text=String(text||'');if(!text)return;
+ if(!('speechSynthesis' in window)){fallbackAudio(text,slow);return}
+ try{
+  speechSynthesis.resume();
+  var voices=speechSynthesis.getVoices();
+  var u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=slow?0.6:0.92;
+  var v=voices.find(function(x){return /^en/i.test(x.lang)});if(v)u.voice=v;
+  var started=false;u.onstart=function(){started=true};
+  u.onerror=function(){fallbackAudio(text,slow)};
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+  setTimeout(function(){if(!started && !speechSynthesis.speaking){try{speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){} setTimeout(function(){if(!started&&!speechSynthesis.speaking)fallbackAudio(text,slow)},700)}},800);
+ }catch(e){fallbackAudio(text,slow)}
+}
+window.speak=robustSpeak;window.say=robustSpeak;
+document.addEventListener('click',function(){try{if('speechSynthesis' in window){speechSynthesis.resume();speechSynthesis.getVoices()}}catch(e){}},{once:true});
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=function(){speechSynthesis.getVoices()};speechSynthesis.getVoices()}
+if(inFB)setTimeout(showChrome,1200);
+})();
+</script>
 </body>
 </html>
