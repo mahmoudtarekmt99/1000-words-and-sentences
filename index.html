@@ -416,7 +416,7 @@
       <select id="daySelect" aria-label="اختر اليوم"></select>
       <button class="nav-arrow" id="nextDay" type="button" aria-label="اليوم التالي">‹</button>
     </div>
-    <button class="tool-btn" id="speedBtn" type="button" aria-pressed="false">النطق: عادي</button>
+    <div class="speed-group" role="group" aria-label="سرعة النطق" style="display:inline-flex;gap:4px;align-items:center"><span style="font-weight:800">سرعة النطق:</span><button class="tool-btn speed-opt" type="button" data-speed="slow" aria-pressed="true">🐢 بطيء</button><button class="tool-btn speed-opt" type="button" data-speed="normal" aria-pressed="false">▶ عادي</button><button class="tool-btn speed-opt" type="button" data-speed="fast" aria-pressed="false">⚡ سريع</button></div>
     <button class="tool-btn" id="hideArBtn" type="button" aria-pressed="false">إخفاء الترجمة</button>
     <button class="tool-btn primary" id="quizBtn" type="button">اختبر نفسك</button>
   </div>
@@ -1649,7 +1649,11 @@ DAYS.forEach((day, di) => day[2].forEach((it, ii) => WORDS.push({
 })));
 
 let currentDay = 0;
-let slow = false;
+let speechSpeed = "slow";
+try { const _sv = localStorage.getItem("words1000-speech-speed"); if (["slow","normal","fast"].includes(_sv)) speechSpeed = _sv; } catch(e) {}
+const SPEECH_RATES = { slow: 0.55, normal: 0.92, fast: 1.25 };
+function speechRate(){ return SPEECH_RATES[speechSpeed] || 0.55; }
+window.__speechRate = speechRate;
 let searching = false;
 let learned = new Set();
 let speechToken = 0;
@@ -1919,7 +1923,7 @@ function speakOnce(text, token) {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "en-US";
     if (enVoice) u.voice = enVoice;
-    u.rate = slow ? 0.55 : 0.92;
+    u.rate = speechRate();
     u.pitch = 1.02;
     let done = false;
     const finish = ok => { if (!done) { done = true; resolve(ok); } };
@@ -2058,12 +2062,9 @@ $("#search").addEventListener("input", e => {
   const v = e.target.value;
   searchTimer = setTimeout(() => renderSearch(v), 180);
 });
-$("#speedBtn").addEventListener("click", e => {
-  slow = !slow;
-  e.currentTarget.setAttribute("aria-pressed", String(slow));
-  e.currentTarget.textContent = slow ? "النطق: بطيء" : "النطق: عادي";
-  toast(slow ? "النطق البطيء مفعّل — اسمع وكرّر" : "النطق العادي مفعّل");
-});
+function paintSpeed(){ $$(".speed-opt").forEach(b=>{ const on=b.dataset.speed===speechSpeed; b.setAttribute("aria-pressed",String(on)); b.style.outline=on?"3px solid #f59e0b":""; b.style.fontWeight=on?"900":""; }); }
+$$(".speed-opt").forEach(b=>b.addEventListener("click",()=>{ speechSpeed=b.dataset.speed; try{localStorage.setItem("words1000-speech-speed",speechSpeed)}catch(e){} paintSpeed(); toast(speechSpeed==="slow"?"🐢 النطق البطيء مفعّل — اسمع وكرّر":speechSpeed==="fast"?"⚡ النطق السريع مفعّل":"▶ النطق العادي مفعّل"); }));
+paintSpeed();
 $("#hideArBtn").addEventListener("click", e => {
   const hidden = document.body.classList.toggle("hide-ar");
   e.currentTarget.setAttribute("aria-pressed", String(hidden));
@@ -2286,7 +2287,7 @@ if (!profile) openProfileGate("new");
 (function(){
 var inFB=/FBAN|FBAV|Instagram/i.test(navigator.userAgent);
 function fallbackAudio(text,slow){
- try{var a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q='+encodeURIComponent(text.slice(0,180)));a.playbackRate=slow?0.75:1;var p=a.play();if(p)p.catch(function(){showChrome()});return true}catch(e){showChrome();return false}
+ try{var a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q='+encodeURIComponent(text.slice(0,180)));a.playbackRate=(window.__speechRate?({0.55:0.7,0.92:1,1.25:1.3}[window.__speechRate()]||0.7):0.7);var p=a.play();if(p)p.catch(function(){showChrome()});return true}catch(e){showChrome();return false}
 }
 function showChrome(){
  if(document.getElementById('chromeHint'))return;
@@ -2300,7 +2301,7 @@ function robustSpeak(text,slow){
  try{
   speechSynthesis.resume();
   var voices=speechSynthesis.getVoices();
-  var u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=slow?0.6:0.92;
+  var u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=window.__speechRate?window.__speechRate():0.55;
   var v=voices.find(function(x){return /^en/i.test(x.lang)});if(v)u.voice=v;
   var started=false;u.onstart=function(){started=true};
   u.onerror=function(){fallbackAudio(text,slow)};
